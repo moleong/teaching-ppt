@@ -7,6 +7,14 @@
 <meta name="apple-mobile-web-status-bar-style" content="default">
 <title><!-- 改：你的頁面標題 --></title>
 <style>
+  :root {
+    --figure-structure: #333; --figure-fill: #fff;
+    --figure-gravity: #333; --figure-motion: #e74c3c;
+    --figure-force: #2980b9; --figure-guide: #7f8c8d;
+    --figure-current: #d63384; --figure-before: #3498db;
+    --figure-after: #e74c3c;
+  }
+
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
@@ -173,6 +181,8 @@
   /* SVG 圖示 */
   .diagram {
     display: block;
+    width: 100%;
+    height: auto;
     margin: 6px auto;
     max-width: 100%;
   }
@@ -382,10 +392,10 @@
     <h2><!-- 題號 + 標題 --></h2>
     <p><!-- 題目描述 --></p>
 
-    <svg class="diagram" viewBox="0 0 400 200" width="100%" style="max-width:25em;">
+    <svg class="diagram" viewBox="0 0 400 200">
       <!-- 填寫：繪製你的圖形 -->
       <!-- 常用元素：line（軸）、path（曲線）、circle（點）、text（標籤） -->
-      <!-- 顏色建議：#333（線）、#e74c3c（紅）、#27ae60（綠）、#3498db（藍） -->
+      <!-- 圖內使用語義色變數；頁面顯示上限由宿主 CSS 設定。 -->
     </svg>
 
     <div class="answer">

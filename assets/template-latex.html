@@ -9,7 +9,14 @@
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
-  :root { --fs-scale: 1; }
+  :root {
+    --fs-scale: 1;
+    --figure-structure: #f0f0f0; --figure-fill: #16213e;
+    --figure-gravity: #f0f0f0; --figure-motion: #ff6b81;
+    --figure-force: #6cb2eb; --figure-guide: #a0a0c0;
+    --figure-current: #ff5da2; --figure-before: #6cb2eb;
+    --figure-after: #ff6b81;
+  }
 
   html, body {
     width: 100%;
@@ -143,7 +150,7 @@
   .invisible { visibility: hidden; }
 
   /* SVG 圖 */
-  .diagram { margin: 2vh auto; display: block; }
+  .diagram { margin: 2vh auto; display: block; width: 100%; height: auto; }
 
   /* 目錄 */
   .toc { list-style: none; font-size: calc(2.6vw * var(--fs-scale)); line-height: 2.4; }
@@ -239,6 +246,13 @@
 
   /* 列印模式 */
   @media print {
+    :root {
+      --figure-structure: #333; --figure-fill: #fff;
+      --figure-gravity: #333; --figure-motion: #c0392b;
+      --figure-force: #2471a3; --figure-guide: #666;
+      --figure-current: #a0155b; --figure-before: #2471a3;
+      --figure-after: #c0392b;
+    }
     html, body { background: white; color: black; height: auto; overflow: visible; }
     .slide { display: flex !important; page-break-after: always; position: relative; background: white !important; color: black; height: 100vh; }
     .hud, .reveal-hint, .ctrl-group, .ios-tip { display: none; }
@@ -377,10 +391,10 @@
       <div>
         <!-- 填寫：SVG 圖示 -->
         <!-- 參考範例：力學圖、電路圖、勢能曲線等 -->
-        <svg class="diagram" viewBox="0 0 480 300" width="100%" style="max-width:26vw;">
+        <svg class="diagram" viewBox="0 0 480 300">
           <!-- 示例：座標軸 -->
-          <line x1="60" y1="20" x2="60" y2="285" stroke="#a0a0c0" stroke-width="2"/>
-          <line x1="40" y1="200" x2="465" y2="200" stroke="#a0a0c0" stroke-width="2"/>
+          <line x1="60" y1="20" x2="60" y2="285" stroke="var(--figure-guide, #7f8c8d)" stroke-width="2"/>
+          <line x1="40" y1="200" x2="465" y2="200" stroke="var(--figure-guide, #7f8c8d)" stroke-width="2"/>
           <!-- 填寫：繪製你的圖形 -->
         </svg>
       </div>

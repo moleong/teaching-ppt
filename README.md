@@ -1,6 +1,6 @@
 # Teaching PPT Skill
 
-為中學物理（及 STEM）課堂生成單一 HTML 檔教學素材的 Claude Code Skill。
+為中學物理（及 STEM）課堂生成單一 HTML 檔教學素材的技能；物理插圖由 `physics-svg-figures` 生成及驗收。
 
 ---
 
@@ -29,8 +29,6 @@
 │   ├── katex-inline.html              # KaTeX 內聯資源片段
 │   ├── build-katex.py                 # 重建 KaTeX 模板腳本
 │   ├── upgrade-to-latex.py            # 舊模板升級 LaTeX 腳本
-│   ├── circuit.mjs                    # 電路圖生成器（SPEC 為唯一尺寸來源）
-│   ├── circuit-example.mjs            # 電路圖範例（七種符號用法）
 │   └── latex-cookbook.md              # LaTeX 避坑指南
 ```
 
@@ -38,7 +36,7 @@
 
 ## 快速開始
 
-### 作為 Claude Code Skill 使用
+### 作為技能使用
 
 將本倉庫克隆到 Claude Code skills 目錄：
 
@@ -47,7 +45,7 @@ git clone https://github.com/moleong/teaching-ppt.git \
   ~/.claude/skills/teaching-ppt
 ```
 
-在 Claude Code 中輸入教學相關請求即可觸發，例如：
+安裝後可輸入教學相關請求，例如：
 - 「製作教學 PPT」
 - 「做成課堂簡報」
 - 「做課堂練習題頁」
@@ -57,12 +55,20 @@ Skill 會先詢問你想製作**簡報式**還是**閱讀式**，然後基於對
 
 ### 直接使用模板
 
-也可不通過 Claude Code，直接複製模板手動編輯：
+也可直接複製模板手動編輯：
 
 ```bash
 cp assets/template.html my-lesson.html        # 簡報式
 cp assets/template-reader.html my-reader.html  # 閱讀式
 ```
+
+---
+
+## 物理插圖整合
+
+力學圖、電路圖、定量函數圖及掃描圖重繪必須載入 `physics-svg-figures`。本技能只負責 SVG 外的頁面主題、顯示尺寸、外距、響應式及列印；繪圖技能不可用時，不得憑印象補畫複雜物理圖。
+
+四個模板均提供 `--figure-*` 語義色變數；深色簡報及列印各有對應色值。`.diagram` 的寬高由宿主 CSS 設定，不要把頁面 `max-width` 寫進繪圖技能回交的 SVG。多圖交付時仍須檢查 ID 無衝突。
 
 ---
 
@@ -126,9 +132,9 @@ cp assets/template-reader.html my-reader.html  # 閱讀式
 
 生成教材後，建議按 `SKILL.md` 中的驗證清單檢查：
 
-**簡報式**：封面、翻頁節奏、揭曉重置、iPad 適配、字體縮放、列印預覽
+**簡報式**：封面、翻頁節奏、揭曉重置、iPad 適配、字體縮放、明暗主題、插圖 ID、列印預覽
 
-**閱讀式**：標題卡片、卷動瀏覽、響應式排版、公式渲染、列印樣式
+**閱讀式**：標題卡片、卷動瀏覽、手機／寬屏排版、公式渲染、插圖縮放、列印樣式
 
 ---
 

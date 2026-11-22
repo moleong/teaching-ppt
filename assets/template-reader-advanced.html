@@ -7,7 +7,14 @@
 <meta name="apple-mobile-web-status-bar-style" content="default">
 <title><!-- 改：你的頁面標題 --></title>
 <style>
-  :root { --fs-scale: 1; }
+  :root {
+    --figure-structure: #333; --figure-fill: #fff;
+    --figure-gravity: #333; --figure-motion: #e74c3c;
+    --figure-force: #2980b9; --figure-guide: #7f8c8d;
+    --figure-current: #d63384; --figure-before: #3498db;
+    --figure-after: #e74c3c;
+    --fs-scale: 1;
+  }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -228,6 +235,8 @@
   /* SVG 圖示 */
   .diagram {
     display: block;
+    width: 100%;
+    height: auto;
     margin: 6px auto;
     max-width: 100%;
   }
