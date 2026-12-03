@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-status-bar-style" content="default">
+<!-- ============================================================
+  解答格式範本（五段式＋導航欄＋點擊揭曉）— teaching-ppt skill
+  用途：計算題詳解講義、測試／練習題參考答案（閱讀式；多題試卷為預設場景）
+  用法：複製本檔到 teaching/{主題}-講義.html，替换以下預留區塊：
+    ① <title>、<h1>、導航列 .nav-current 與 .nav-panel-title 的頁面標題
+    ② 導航章節清單 .nav-chapter-list：每大節一條 #sec-x + 每題一條 #q-x；
+       超過一欄拆成多個 <ul>（grid 自動分欄）；題卡與大節 h2 記得配對 id
+    ③ .question 內：題目描述、SVG 圖、各小問（.sub-q）
+    ④ .answer 內：每小問一個 .step（.principle 原理句 → 原始方程
+       → ⇒ 符號解＋逐項單位代入 → .result 結果行）；
+       無小題號時「解：」用 run-in：<p class="principle lead"><span class="solution-label">解：</span>…
+    ⑤ .final-answer 答句
+    ⑥ .callout.ok 小結 / .callout.danger 注意（各 ≤2 行，總共 ≤2 個）
+  預設行為：每題 data-reveal="true" 點擊揭曉（測試類預設；概念講義可移除
+    data-reveal 直接展示）；body[data-nav] 固定導航（單題講義可整組移除）。
+  ≤640px 窄屏自動取消 2.75em 內容縮排（軸線讓位給內容寬度）。
+  規則詳見 SKILL.md「解答格式規範（五段式）」。CSS/JS 部分請保留不動。
+  內容為示範題（子彈穿木塊），可整段替换。
+============================================================ -->
+<title>{主題} — 講義</title>
+<style>
+  :root { --fs-scale: 1; }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: "Microsoft JhengHei", "PingFang TC", "Helvetica Neue", sans-serif;
+    line-height: 1.7;
+    background: #f8f9fa;
+    color: #333;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    font-size: calc(16px * var(--fs-scale));
+    font-size: calc(clamp(16px, 1.6vw + 4px, 60px) * var(--fs-scale));
+  }
+
+  .container {
+    max-width: 58em;
+    margin: 0 auto;
+    padding: 24px 20px 40px;
+  }
+
+  h1 {
+    text-align: center;
+    color: #2c3e50;
+    font-size: 1.9em;
+    font-weight: 700;
+    border-bottom: 2px solid #3498db;
+    padding-bottom: 12px;
+    margin-bottom: 28px;
+    letter-spacing: 0.02em;
+  }
+
+  .question {
+    background: #fff;
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+
+  .question h2 {
+    color: #2980b9;
+    font-size: 1.25em;
+    font-weight: 600;
+    margin-top: 0;
+    margin-bottom: 12px;
+  }
+
+  /* 大節標題（多題試卷用：一、選擇題／二、填充題…），加 id 作導航錨點 */
+  .section-title {
+    color: #2c3e50;
+    font-size: 1.35em;
+    font-weight: 700;
+    border-left: 6px solid #3498db;
+    padding-left: 12px;
+    margin: 30px 0 16px;
+  }
+
+  /* 選擇題選項：桌面雙欄、窄屏單欄；長選項加 .long 強制單欄 */
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 24px;
+    margin: 8px 0 4px;
+  }
+
+  .options.long { grid-template-columns: 1fr; }
+
+  .options p { margin: 2px 0; line-height: 1.7; }
+
+  .question > p {
+    margin-bottom: 10px;
+    line-height: 1.8;
+  }
+
+  .sub-q {
+    color: #2980b9;
+    font-weight: 600;
+    margin-right: 4px;
+  }
+
+  .answer {
+    background: #e8f4fc;
+    padding: 14px 18px;
+    border-left: 4px solid #3498db;
+    margin-top: 14px;
+    border-radius: 4px;
+  }
+
+  /* ===== 解答格式規範元件（五段式） ===== */
+
+  /* 「解：」標頭：劃出解答區起點 */
+  .solution-label {
+    font-weight: 700;
+    color: #2c3e50;
+    font-size: 1.05em;
+    margin-bottom: 6px;
+  }
+
+  .answer .step {
+    margin: 10px 0;
+    line-height: 1.8;
+    padding-left: 2.75em;   /* 懸掛縮排：內容對齊題號右緣 */
+  }
+
+  /* 原理陳述行：每小問開頭一句話指明階段與適用定律（第一給分點），粗體主題句；
+     負 text-indent 形成懸掛縮排——題號在容器左緣，內容對齊題號右緣 */
+  .principle {
+    font-weight: 700;
+    color: #2c3e50;
+    margin: 12px 0 4px;
+    line-height: 1.7;
+    text-indent: -2.75em;
+  }
+
+  /* 無小題號時，「解：」本身即標籤掛左軌，其後內容同樣對齊 2.75em 內容軸線 */
+  .answer > *:not(.solution-label):not(.step):not(.final-answer) {
+    margin-left: 2.75em;
+  }
+
+  .answer .step:first-of-type { margin-top: 0; }
+
+  .answer strong {
+    color: #2c3e50;
+  }
+
+  /* 結果收束行：等號鏈終點，含單位；∴/⇒ 符號本身即訊號，不墊色 */
+  .result {
+    margin: 4px 0;
+  }
+
+  /* 「答：」總結行：全部小問最終結果一覽，細線分隔＋粗體 */
+  .final-answer {
+    border-top: 1px solid #95a5a6;
+    padding-top: 10px;
+    margin-top: 14px;
+    font-weight: 700;
+    color: #2c3e50;
+    line-height: 1.8;
+  }
+
+  .formula {
+    text-align: center;
+    padding: 2px 0;
+    margin: 4px 0;
+    overflow-x: auto;
+  }
+
+  .note {
+    color: #7f8c8d;
+    font-size: 0.9em;
+    margin-top: 10px;
+    line-height: 1.6;
+  }
+
+  /* callout：解答區之外的注意力錨點，語義色只用在小結/注意等少數區塊 */
+  .callout {
+    background: #f5f5f5;
+    border-left: 4px solid #95a5a6;
+    padding: 12px 16px;
+    margin: 12px 0;
+    border-radius: 4px;
+    font-size: 0.95em;
+  }
+
+  .callout.ok {
+    background: #eafaf1;
+    border-left-color: #27ae60;
+  }
+
+  .callout.danger {
+    background: #fdecea;
+    border-left-color: #e74c3c;
+  }
+
+  .question ul, .question ol {
+    margin: 10px 0 10px 1.5em;
+  }
+
+  .question li {
+    margin-bottom: 6px;
+    line-height: 1.7;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 0.95em;
+  }
+
+  th, td {
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    text-align: center;
+  }
+
+  th {
+    background: #f0f4f8;
+    color: #2c3e50;
+    font-weight: 600;
+  }
+
+  tr:nth-child(even) { background: #fafbfc; }
+
+  .diagram {
+    display: block;
+    margin: 6px auto;
+    max-width: 100%;
+  }
+
+  .footer-note {
+    text-align: center;
+    color: #95a5a6;
+    font-size: 0.85em;
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid #e0e0e0;
+  }
+
+  /* run-in 解：——無小題號時「解：」作掛軌標籤接入首句，折行對齊 2.75em（桌面） */
+  .principle.lead { text-indent: -2.75em; }
+  .principle .solution-label { margin-bottom: 0; }
+
+  /* ========================================= */
+  /* 固定頂部導航列 + 章節目錄面板（body[data-nav="true"] 啟用） */
+  /* ========================================= */
+  body[data-nav="true"] {
+    padding-top: 2.6em;
+  }
+
+  body[data-nav="true"] .top-nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75em;
+    height: 2.6em;
+    padding: 0 1em;
+    background: #fff;
+    border-bottom: 1px solid #e0e0e0;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    transition: transform 0.25s ease;
+  }
+
+  body[data-nav="true"] .top-nav.is-hidden { transform: translateY(-100%); }
+
+  body[data-nav="true"] .nav-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #f5f9fc;
+    border: 1px solid #dbe9f3;
+    border-radius: 6px;
+    color: #2980b9;
+    font-size: 0.9em;
+    font-weight: 600;
+    padding: 0.3em 0.75em;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  body[data-nav="true"] .nav-menu-btn:hover { background: #e8f4fc; }
+
+  body[data-nav="true"] .nav-current {
+    flex: 1;
+    text-align: center;
+    color: #555;
+    font-size: 0.88em;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  body[data-nav="true"] .nav-top-btn {
+    width: 1.8em;
+    height: 1.8em;
+    background: #f5f5f5;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    color: #666;
+    font-size: 1em;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  body[data-nav="true"] .nav-top-btn:hover { background: #e0e0e0; }
+
+  body[data-nav="true"] .nav-tools {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  body[data-nav="true"] .nav-tools button {
+    min-width: 1.8em;
+    height: 1.8em;
+    padding: 0 0.35em;
+    background: #f5f5f5;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    color: #666;
+    font-size: 0.85em;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  body[data-nav="true"] .nav-tools button:hover { background: #e0e0e0; }
+
+  .fs-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 32px;
+    transform: translateX(-50%) translateY(8px);
+    max-width: min(90vw, 34em);
+    background: rgba(35, 42, 50, 0.92);
+    color: #fff;
+    font-size: 0.88em;
+    line-height: 1.7;
+    padding: 12px 18px;
+    border-radius: 10px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    z-index: 1200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  .fs-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  body[data-nav="true"] .nav-panel {
+    display: none;
+    position: fixed;
+    top: 2.6em; left: 0; right: 0; bottom: 0;
+    z-index: 999;
+    background: rgba(0,0,0,0.35);
+    backdrop-filter: blur(2px);
+  }
+
+  body[data-nav="true"] .nav-panel.open { display: block; }
+
+  body[data-nav="true"] .nav-panel-inner {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    max-height: 80vh;
+    background: #fff;
+    border-bottom: 2px solid #2980b9;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    overflow-y: auto;
+  }
+
+  body[data-nav="true"] .nav-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.875em 1.25em;
+    border-bottom: 1px solid #eee;
+    position: sticky;
+    top: 0;
+    background: #fff;
+    z-index: 2;
+  }
+
+  body[data-nav="true"] .nav-panel-title {
+    font-size: 1.1em;
+    font-weight: 700;
+    color: #2c3e50;
+  }
+
+  body[data-nav="true"] .nav-panel-close {
+    width: 2em;
+    height: 2em;
+    background: none;
+    border: none;
+    font-size: 1.2em;
+    color: #666;
+    cursor: pointer;
+    border-radius: 50%;
+  }
+
+  body[data-nav="true"] .nav-panel-close:hover { background: #f0f0f0; }
+
+  body[data-nav="true"] .nav-panel-body {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+    padding: 20px;
+  }
+
+  body[data-nav="true"] .nav-chapter-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  body[data-nav="true"] .nav-chapter-list li { margin: 0; }
+
+  body[data-nav="true"] .nav-chapter-list a {
+    display: block;
+    padding: 6px 8px;
+    color: #444;
+    text-decoration: none;
+    font-size: 0.85em;
+    line-height: 1.5;
+    border-radius: 4px;
+    border-left: 3px solid transparent;
+  }
+
+  body[data-nav="true"] .nav-chapter-list a:hover {
+    background: #f5f9fc;
+    color: #2980b9;
+    border-left-color: #2980b9;
+  }
+
+  body[data-nav="true"] .nav-chapter-list a.is-active {
+    background: #e8f4fc;
+    color: #2980b9;
+    font-weight: 600;
+    border-left-color: #2980b9;
+  }
+
+  /* ========================================= */
+  /* 答案點擊揭曉（.question[data-reveal="true"] 啟用） */
+  /* ========================================= */
+  .question[data-reveal="true"] { cursor: pointer; }
+
+  .question[data-reveal="true"]:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+
+  .question[data-reveal="true"]:focus {
+    outline: 2px solid #3498db;
+    outline-offset: 2px;
+  }
+
+  .question[data-reveal="true"] .reveal-hint {
+    color: #7f8c8d;
+    font-size: 0.85em;
+    margin-top: 12px;
+    text-align: center;
+    user-select: none;
+  }
+
+  .question[data-reveal="true"] .answer { display: none; }
+
+  .question[data-reveal="true"].is-revealed .answer { display: block; }
+
+  /* 為固定導航列預留空間，錨點不被遮擋 */
+  .section-title,
+  .question,
+  h1 {
+    scroll-margin-top: 3.5em;
+  }
+
+  /* MathJax 設定：
+     - margin 壓縮預設 1em 邊距
+     - text-align: left 公式靠左（與原理句共用閱讀軸線）——MathJax v3 運行時注入的
+       置中樣式順序在頁面 <style> 之後，同優先級會勝出，故兩條都必須 !important
+     - overflow-x: auto 長等號鏈在窄屏容器內捲動，不撐破版面 */
+  mjx-container {
+    font-size: 1.05em !important;
+  }
+
+  mjx-container[display="true"] {
+    margin-top: 0.35em !important;
+    margin-bottom: 0.35em !important;
+    text-align: left !important;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  @media (max-width: 640px) {
+    .container {
+      padding: 16px 14px 32px;
+    }
+    h1 {
+      font-size: 1.5em;
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+    }
+    .question {
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .question h2 {
+      font-size: 1.1em;
+    }
+    .answer {
+      padding: 12px 14px;
+    }
+    .options { grid-template-columns: 1fr; }
+    th, td {
+      padding: 8px;
+      font-size: 0.9em;
+    }
+    /* 窄屏取消內容縮排：2.75em ≈ 44px 佔窄屏可用寬度約 14%，軸線讓位給內容 */
+    .answer .step { padding-left: 0; }
+    .answer .step .principle { text-indent: 0; }
+    .principle.lead { text-indent: 0; }
+    .answer > *:not(.solution-label):not(.step):not(.final-answer) { margin-left: 0; }
+    body[data-nav="true"] .nav-panel-body {
+      grid-template-columns: 1fr;
+      gap: 16px;
+      padding: 16px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    body[data-nav="true"] .top-nav { padding: 0 0.75em; }
+    body[data-nav="true"] .nav-current { font-size: 0.82em; }
+    body[data-nav="true"] .nav-panel-inner { max-height: 85vh; }
+  }
+
+  @media (min-width: 769px) and (max-width: 1100px) {
+    body[data-nav="true"] .nav-panel-body {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media print {
+    body {
+      background: white;
+      color: black;
+    }
+    .container {
+      max-width: 100%;
+      padding: 0;
+    }
+    h1 {
+      border-bottom-color: #999;
+      color: #000;
+    }
+    .question {
+      box-shadow: none;
+      border: 1px solid #ddd;
+      margin-bottom: 12px;
+      padding: 12px 16px;
+    }
+    .formula,
+    table,
+    .callout,
+    .diagram,
+    .principle,
+    .result,
+    .final-answer,
+    mjx-container[display="true"],
+    tr,
+    li {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    h2,
+    h3 {
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    .answer {
+      background: #f5f5f5;
+      border-left-color: #666;
+    }
+    .question[data-reveal="true"] .answer { display: block !important; }
+    .reveal-hint { display: none; }
+    body[data-nav="true"] .top-nav,
+    body[data-nav="true"] .nav-panel { display: none; }
+    body[data-nav="true"] { padding-top: 0; }
+    .final-answer {
+      border-top-color: #999;
+    }
+    .callout {
+      background: #f5f5f5;
+      border-left-color: #999;
+    }
+    .callout.danger { border-left-color: #c0392b; }
+    .callout.ok { border-left-color: #27ae60; }
+    .footer-note { display: none; }
+  }
+</style>
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['\\(', '\\)']],
+      displayMath: [['\\[', '\\]'], ['$$', '$$']]
+    },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+</head>
+<body data-nav="true">
+
+<!-- 無 JS 降級：停用 JavaScript 時答案直接可見、游標還原（必須保留） -->
+<noscript>
+  <style>
+    .question[data-reveal="true"] .answer { display: block !important; }
+    .question[data-reveal="true"] { cursor: default; }
+    .question[data-reveal="true"] .reveal-hint { display: none; }
+  </style>
+</noscript>
+
+<!-- ========================================= -->
+<!-- 固定頂部導航列 + 章節目錄面板（多題試卷預設開啟） -->
+<!-- 章節清單按試卷結構改寫：每個大節一條 #sec-x 連結 + 每題一條 #q-x 連結；
+     清單超過一欄時拆成多個 <ul class="nav-chapter-list">（grid 自動分欄）；
+     單題講義可刪除整個 nav 與 nav-panel，並移除 body 的 data-nav="true" -->
+<!-- ========================================= -->
+<nav class="top-nav" id="topNav" aria-label="頁面導航">
+  <button class="nav-menu-btn" id="navMenuBtn" aria-expanded="false" aria-controls="navPanel">
+    <span class="nav-menu-icon">☰</span>
+    <span class="nav-menu-text">目錄</span>
+  </button>
+  <div class="nav-current" id="navCurrent">{頁面標題}</div>
+  <div class="nav-tools">
+    <button id="zoomOut" title="縮小字級" aria-label="縮小字級">A−</button>
+    <button id="zoomReset" title="重設字級" aria-label="重設字級">100%</button>
+    <button id="zoomIn" title="放大字級" aria-label="放大字級">A+</button>
+    <button id="fsToggle" title="全屏顯示（快捷鍵 F）" aria-label="全屏切換" aria-pressed="false">
+      <svg class="fs-icon fs-icon-expand" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/>
+      </svg>
+      <svg class="fs-icon fs-icon-contract" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="display:none">
+        <path d="M6 2v4H2M10 2v4h4M10 14v-4h4M6 14v-4H2"/>
+      </svg>
+    </button>
+    <button class="nav-top-btn" id="navTopBtn" title="回到頂部">↑</button>
+  </div>
+</nav>
+
+<div class="nav-panel" id="navPanel" aria-hidden="true">
+  <div class="nav-panel-inner">
+    <div class="nav-panel-header">
+      <span class="nav-panel-title">{頁面標題}</span>
+      <button class="nav-panel-close" id="navPanelClose" aria-label="關閉目錄">✕</button>
+    </div>
+    <div class="nav-panel-body">
+      <ul class="nav-chapter-list">
+        <li><a href="#sec-1" data-nav-link>一、計算題（第 1–N 題）</a></li>
+        <li><a href="#q-1" data-nav-link>　1. 子彈穿木塊</a></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ① 頁面標題 -->
+  <h1>彈道擺問題 — 動量守恆與能量轉化</h1>
+
+  <!-- ========================================= -->
+  <!-- ② 題目（描述 + SVG 圖 + 各小問）；多題時每題一個 .question 並給 id -->
+  <!-- ========================================= -->
+  <h2 class="section-title" id="sec-1">一、計算題</h2>
+
+  <div class="question" id="q-1" data-reveal="true" tabindex="0" aria-expanded="false">
+    <h2>1. 子彈穿木塊</h2>
+    <p>如圖所示，用長 \(l = 1.6\;\mathrm{m}\) 的輕繩懸掛一質量為 \(M = 1.0\;\mathrm{kg}\) 的木塊。一顆質量 \(m = 10\;\mathrm{g}\) 的子彈以水平速度 \(v_0 = 500\;\mathrm{m/s}\) 沿水平方向射穿木塊，射穿後的速度 \(v = 100\;\mathrm{m/s}\)，\(g\) 取 \(10\;\mathrm{m/s^2}\)，求：</p>
+
+    <!-- SVG 示意圖（width 上限用 em = viewBox 寬 ÷ 16） -->
+    <svg class="diagram" viewBox="0 0 400 220" width="100%" style="max-width:25em;height:auto;">
+      <!-- 懸掛點 -->
+      <line x1="150" y1="20" x2="150" y2="40" stroke="#333" stroke-width="2"/>
+      <!-- 繩 -->
+      <line x1="150" y1="40" x2="150" y2="140" stroke="#333" stroke-width="2" stroke-dasharray="4,2"/>
+      <!-- 木塊 -->
+      <rect x="120" y="140" width="60" height="50" rx="3" fill="#fff" stroke="#333" stroke-width="2"/>
+      <text x="150" y="170" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-style="italic" font-size="16" fill="#333">M</text>
+      <!-- 子彈箭頭 -->
+      <line x1="20" y1="155" x2="115" y2="155" stroke="#e74c3c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+      <text x="60" y="148" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-style="italic" font-size="14" fill="#e74c3c">v₀</text>
+      <!-- 子彈穿過後 -->
+      <line x1="210" y1="155" x2="340" y2="155" stroke="#e74c3c" stroke-width="2" marker-end="url(#arrowRed)"/>
+      <text x="280" y="148" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-style="italic" font-size="14" fill="#e74c3c">v</text>
+      <!-- 子彈圖示 -->
+      <circle cx="70" cy="155" r="6" fill="#e74c3c" opacity="0.8"/>
+      <!-- 最低點位置標示 -->
+      <text x="150" y="210" text-anchor="middle" font-size="12" fill="#7f8c8d">最低點</text>
+      <!-- 箭頭定義 -->
+      <defs>
+        <marker id="arrowRed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+          <polygon points="0 0, 10 3.5, 0 7" fill="#e74c3c"/>
+        </marker>
+      </defs>
+    </svg>
+
+    <p><span class="sub-q">（1）</span> 這一過程中系統（子彈與木塊）損失的機械能 \(Q\) 為多少？</p>
+    <p><span class="sub-q">（2）</span> 射穿後，木塊能上升的最大高度 \(h\) 為多少？</p>
+    <p><span class="sub-q">（3）</span> 木塊返回最低點時，所受的繩的拉力 \(T\) 為多少？</p>
+
+    <!-- ========================================= -->
+    <!-- ③ 詳解：每小問一個 .step，五段式 -->
+    <!-- ========================================= -->
+    <div class="reveal-hint">點擊顯示答案與解析</div>
+    <div class="answer">
+      <div class="solution-label">解：</div>
+
+      <!-- 第（1）問：多行計算鏈用 aligned 對齊等號 -->
+      <div class="step">
+        <p class="principle"><span class="sub-q">（1）</span>子彈與木塊碰撞階段，水平方向動量守恆。</p>
+        \[
+          mv_0 = mv + MV
+        \]
+        \[
+          \Rightarrow\ V = \frac{m(v_0 - v)}{M} = \frac{0.010 \times (500 - 100)}{1.0}\;\mathrm{m/s} = 4.00\;\mathrm{m/s}
+        \]
+        <div class="result">
+          \[
+            \begin{aligned}
+              \therefore\ Q &= \frac{1}{2}mv_0^2 - \left(\frac{1}{2}mv^2 + \frac{1}{2}MV^2\right) \\
+                &= \frac{1}{2} \times 0.010 \times 500^2\;\mathrm{J} - \frac{1}{2} \times 0.010 \times 100^2\;\mathrm{J} - \frac{1}{2} \times 1.0 \times 4.00^2\;\mathrm{J} \\
+                &= 1250\;\mathrm{J} - 50.0\;\mathrm{J} - 8.00\;\mathrm{J} \\
+                &= 1.19 \times 10^3\;\mathrm{J}
+            \end{aligned}
+          \]
+        </div>
+      </div>
+
+      <!-- 第（2）問：單行 ⇒ 鏈 -->
+      <div class="step">
+        <p class="principle"><span class="sub-q">（2）</span>木塊上升過程機械能守恆（以最低點為重力零勢能面）。</p>
+        \[
+          Mgh = \frac{1}{2}MV^2
+        \]
+        <div class="result">
+          \[
+            \Rightarrow\ h = \frac{V^2}{2g} = \frac{4.00^2}{2 \times 10}\;\mathrm{m} = 0.800\;\mathrm{m}
+          \]
+        </div>
+      </div>
+
+      <!-- 第（3）問 -->
+      <div class="step">
+        <p class="principle"><span class="sub-q">（3）</span>木塊返回最低點時速度大小仍為 \(V\)（機械能守恆），在最低點做圓周運動，由牛頓第二定律：</p>
+        \[
+          T - Mg = M\frac{V^2}{l}
+        \]
+        <div class="result">
+          \[
+            \Rightarrow\ T = Mg + M\frac{V^2}{l} = 1.0 \times \left(10 + \frac{4.00^2}{1.6}\right)\mathrm{N} = 20.0\;\mathrm{N}
+          \]
+        </div>
+      </div>
+
+      <!-- ④ 答：全部小問結果一覽 -->
+      <div class="final-answer">
+        答：（1）\(Q = 1.19 \times 10^3\;\mathrm{J}\)；（2）\(h = 0.800\;\mathrm{m}\)；（3）\(T = 20.0\;\mathrm{N}\)
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================= -->
+  <!-- ⑤ 小結 / 注意：各 ≤2 行，總共 ≤2 個 -->
+  <!-- ========================================= -->
+  <div class="callout ok">
+    <strong>小結：</strong>三個階段三條定律——碰撞瞬間用<strong>動量守恆</strong>、擺動過程用<strong>機械能守恆</strong>、最低點用<strong>向心力公式</strong>；解題關鍵是判斷各階段適用的定律。
+  </div>
+
+  <div class="callout danger">
+    <strong>注意：</strong>碰撞時間極短，動量守恆但機械能不守恆（部分動能轉化為內能）；木塊返回最低點時速度大小仍為 \(V\)（擺動過程只有重力做功）。
+  </div>
+
+  <!-- ========================================= -->
+  <!-- 頁底說明 -->
+  <!-- ========================================= -->
+  <div class="footer-note">
+    說明：公式由 MathJax 自動渲染，首次載入需連網（之後瀏覽器會快取，可離線使用）。
+  </div>
+
+</div>
+
+<script>
+(function() {
+  /* 固定導航模組（body[data-nav="true"] 時執行） */
+  var body = document.body;
+  if (body.getAttribute('data-nav') === 'true') {
+    var topNav = document.getElementById('topNav');
+    var navMenuBtn = document.getElementById('navMenuBtn');
+    var navPanel = document.getElementById('navPanel');
+    var navPanelClose = document.getElementById('navPanelClose');
+    var navTopBtn = document.getElementById('navTopBtn');
+    var navCurrent = document.getElementById('navCurrent');
+    var sections = document.querySelectorAll('.section-title, .question');
+
+    var lastScrollY = window.scrollY;
+    var ticking = false;
+    var navHeight = topNav ? topNav.offsetHeight : 42;
+    var mouseNearTop = false;
+
+    function updateNav() {
+      if (!topNav) { ticking = false; return; }
+      var currentY = window.scrollY;
+      var delta = currentY - lastScrollY;
+
+      if (currentY <= navHeight) {
+        topNav.classList.remove('is-hidden');
+      } else if (delta > 5) {
+        topNav.classList.add('is-hidden');
+        closePanel();
+      } else if (delta < -5 || mouseNearTop) {
+        topNav.classList.remove('is-hidden');
+      }
+
+      lastScrollY = currentY;
+      updateCurrentChapter();
+      ticking = false;
+    }
+
+    window.addEventListener('scroll', function() {
+      if (!ticking) {
+        requestAnimationFrame(updateNav);
+        ticking = true;
+      }
+    }, { passive: true });
+
+    document.addEventListener('mousemove', function(e) {
+      if (!topNav) return;
+      mouseNearTop = e.clientY <= 20;
+      if (mouseNearTop && topNav.classList.contains('is-hidden')) {
+        topNav.classList.remove('is-hidden');
+      }
+    }, { passive: true });
+
+    function openPanel() {
+      if (!navPanel || !navMenuBtn) return;
+      navPanel.classList.add('open');
+      navPanel.setAttribute('aria-hidden', 'false');
+      navMenuBtn.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closePanel() {
+      if (!navPanel || !navMenuBtn) return;
+      navPanel.classList.remove('open');
+      navPanel.setAttribute('aria-hidden', 'true');
+      navMenuBtn.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+    }
+
+    if (navMenuBtn) {
+      navMenuBtn.addEventListener('click', function() {
+        if (navPanel.classList.contains('open')) {
+          closePanel();
+        } else {
+          openPanel();
+        }
+      });
+    }
+
+    if (navPanelClose) {
+      navPanelClose.addEventListener('click', closePanel);
+    }
+
+    if (navPanel) {
+      navPanel.addEventListener('click', function(e) {
+        if (e.target === navPanel) {
+          closePanel();
+        }
+      });
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && navPanel && navPanel.classList.contains('open')) {
+        closePanel();
+      }
+    });
+
+    document.querySelectorAll('[data-nav-link]').forEach(function(a) {
+      a.addEventListener('click', function(e) {
+        var targetId = this.getAttribute('href').slice(1);
+        var target = document.getElementById(targetId);
+        if (target) {
+          e.preventDefault();
+          closePanel();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          history.pushState(null, null, '#' + targetId);
+        }
+      });
+    });
+
+    if (navTopBtn) {
+      navTopBtn.addEventListener('click', function() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    /* 字級縮放（A−/100%/A+），localStorage 持久化 */
+    var zoomIn = document.getElementById('zoomIn');
+    var zoomOut = document.getElementById('zoomOut');
+    var zoomReset = document.getElementById('zoomReset');
+    if (zoomIn && zoomOut && zoomReset) {
+      var FS_KEY = 'teaching-fs-scale';
+      var fsScale = 1;
+      try {
+        var saved = parseFloat(localStorage.getItem(FS_KEY));
+        if (saved >= 0.8 && saved <= 1.5) fsScale = saved;
+      } catch (err) { /* 無 localStorage 時略過 */ }
+      var applyFsScale = function() {
+        document.documentElement.style.setProperty('--fs-scale', fsScale);
+        zoomReset.textContent = Math.round(fsScale * 100) + '%';
+        try { localStorage.setItem(FS_KEY, String(fsScale)); } catch (err) {}
+      };
+      zoomIn.addEventListener('click', function() {
+        fsScale = Math.min(Math.round((fsScale + 0.1) * 10) / 10, 1.5);
+        applyFsScale();
+      });
+      zoomOut.addEventListener('click', function() {
+        fsScale = Math.max(Math.round((fsScale - 0.1) * 10) / 10, 0.8);
+        applyFsScale();
+      });
+      zoomReset.addEventListener('click', function() {
+        fsScale = 1;
+        applyFsScale();
+      });
+      applyFsScale();
+    }
+
+    function updateCurrentChapter() {
+      if (!navCurrent || sections.length === 0) return;
+      var current = document.title || '目錄';
+      var currentId = null;
+      var scrollPos = window.scrollY + navHeight + 20;
+      for (var i = 0; i < sections.length; i++) {
+        if (sections[i].offsetTop <= scrollPos) {
+          var h2 = sections[i].querySelector('h2') ||
+                   (sections[i].tagName === 'H2' ? sections[i] : null);
+          if (h2) {
+            current = h2.textContent.trim();
+            currentId = sections[i].id || null;
+          }
+        } else {
+          break;
+        }
+      }
+      navCurrent.textContent = current;
+      document.querySelectorAll('[data-nav-link]').forEach(function(a) {
+        a.classList.toggle('is-active', !!currentId && a.getAttribute('href') === '#' + currentId);
+      });
+    }
+
+    updateCurrentChapter();
+  }
+
+  /* 答案點擊揭曉（.question[data-reveal="true"]） */
+  document.querySelectorAll('.question[data-reveal="true"]').forEach(function(card) {
+    function toggleAnswer() {
+      var isRevealed = card.classList.toggle('is-revealed');
+      card.setAttribute('aria-expanded', isRevealed ? 'true' : 'false');
+      if (isRevealed) {
+        var answer = card.querySelector('.answer');
+        if (answer && window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise([answer]);
+        }
+      }
+    }
+    card.addEventListener('click', function(e) {
+      if (e.target.closest('a, button')) return;
+      toggleAnswer();
+    });
+    card.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleAnswer();
+      }
+    });
+  });
+
+  /* 全屏切換（Fullscreen API；嵌入環境被拒時顯示降級提示） */
+  (function() {
+    var fsBtn = document.getElementById('fsToggle');
+    var toast = null;
+    var toastTimer = null;
+
+    function showToast() {
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.className = 'fs-toast';
+        toast.setAttribute('role', 'status');
+        toast.textContent = '此嵌入環境不支援全屏。iPad 替代做法：Safari 分享按鈕 →「加入主畫面」，從主畫面開啟即無瀏覽器介面；Mac：視窗左上角綠色按鈕。';
+        document.body.appendChild(toast);
+      }
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() { toast.classList.remove('show'); }, 4000);
+    }
+
+    function syncBtn() {
+      if (!fsBtn) return;
+      var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      fsBtn.setAttribute('aria-pressed', isFs ? 'true' : 'false');
+      fsBtn.title = isFs ? '退出全屏（快捷鍵 F）' : '全屏顯示（快捷鍵 F）';
+      var expand = fsBtn.querySelector('.fs-icon-expand');
+      var contract = fsBtn.querySelector('.fs-icon-contract');
+      if (expand) expand.style.display = isFs ? 'none' : '';
+      if (contract) contract.style.display = isFs ? '' : 'none';
+    }
+
+    function toggleFullscreen() {
+      var isFs = document.fullscreenElement || document.webkitFullscreenElement;
+      if (isFs) {
+        var exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) exit.call(document);
+        return;
+      }
+      var el = document.documentElement;
+      var req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (!req) { showToast(); return; }
+      try {
+        var ret = req.call(el, { navigationUI: 'hide' });
+        if (ret && typeof ret.catch === 'function') {
+          ret.catch(showToast);
+        }
+      } catch (err) {
+        showToast();
+      }
+    }
+
+    if (fsBtn) fsBtn.addEventListener('click', toggleFullscreen);
+
+    document.addEventListener('fullscreenchange', syncBtn);
+    document.addEventListener('webkitfullscreenchange', syncBtn);
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'f' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
+        if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+        toggleFullscreen();
+      }
+    });
+  })();
+})();
+</script>
+
+</body>
+</html>

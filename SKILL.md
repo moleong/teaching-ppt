@@ -31,6 +31,7 @@ description: >
 | 1 | **簡報式** | 課堂投影、師生互動、逐步揭曉答案 | `assets/template.html` |
 | 2 | **閱讀式** | 課後自學、參考答案、講義形式 | `assets/template-reader.html` |
 | 2b | **閱讀式（進階）** | 長講義、需要章節導航或部分題目答案可揭曉 | `assets/template-reader-advanced.html` |
+| 2c | **閱讀式（解答範本）** | 計算題詳解講義、測試／練習題參考答案（五段式＋導航欄＋點擊揭曉） | `assets/template-solution.html` |
 
 - 若內容含複雜公式（分數、希臘符號巢狀等），簡報式可選 `template-latex.html`
 - 閱讀式暫無離線 LaTeX 版本（MathJax CDN 已足夠），日後有離線需求再追加
@@ -226,6 +227,38 @@ description: >
 
 物理／STEM 插圖一律由 `physics-svg-figures` 驗收；此處只設定頁面尺寸、主題和外距。預設上限寬度可用 `max-width:{viewBox寬÷16}em`，例如 viewBox 寬 420 → `26.25em`；這是頁面排版預設，不是圖的物理規則。
 
+### 解答格式規範（五段式，2026-12 定稿）
+
+計算題詳解（講義、參考答案）一律採用本節格式，模板 `assets/template-solution.html`，參考實例 `teaching/子彈穿木塊-講義.html`、`teaching/機械振動和機械波單元測試-講義.html`。格式源自手寫考試解答的給分點結構：每個給分點（原理、原始方程、結果）在頁面上是視覺可分的獨立元素。
+
+**多題試卷的預設範式**（2026-12-03 起）：固定導航列＋章節目錄（`body[data-nav="true"]`，scroll-spy 高亮）與每題點擊揭曉（`.question[data-reveal="true"]`＋`.reveal-hint`）為**多題測試／練習詳解的默認**——導航價值 ∝ 文件長度，揭曉對應「先自己做、再對答案」的使用方式；單題講義或概念講義可移除 nav、不用 reveal 直接展示。無 JS 時 `<noscript>` 降級為答案直接顯示；列印時答案全顯、hint 與導航隱藏。
+
+#### 整體框架：「解：…答：」
+
+- `.solution-label`「解：」標頭劃出解答區起點；`.final-answer`「答：」一行總結全部小問結果（細上邊線分隔＋粗體，不縮排）。
+- 兩者屬於全題，不屬於任何小問。
+
+#### 每小問五段式（強制順序）
+
+1. **原理陳述**（`.principle`）：一句話指明階段與適用定律（「子彈與木塊碰撞階段，水平方向動量守恆。」），**寫在任何公式之前**——對應「先選模型再計算」，是第一給分點，屬強制結構而非可選樣式。粗體主題句，不墊底色。
+2. **原始方程**：定律的符號原始形式（`mv_0 = mv + MV`），不代數字。
+3. **符號求解**：`\Rightarrow` 解出目標量符號式（`V = \frac{m(v_0-v)}{M}`）。
+4. **數值代入**：數值連單位進入等號鏈，**每一項都帶單位**（`\frac{1}{2} \times 0.010 \times 500^2\;\mathrm{J}`），中間結果亦逐項帶單位（`1250\;\mathrm{J} - 50.0\;\mathrm{J} - 8.00\;\mathrm{J}`）——單位是逐步量綱自檢，不是答案的裝飾。採「每項末尾掛單位」的手寫慣例，不寫 `0.010\;\mathrm{kg} \times (500\;\mathrm{m/s})^2` 全因子式（過寬、收益相同）。
+5. **結果收束**（`.result`）：`\therefore` 或等號鏈終點，含單位；∴/⇒ 符號本身即訊號，不墊底色。
+
+#### 排版規則
+
+- **公式靠左**：`mjx-container[display="true"] { text-align: left !important; }`——解答是連續文本，與原理句共用一條左側閱讀軸線；置中會令每條公式左端點參差。**必須 `!important`**：MathJax v3 運行時注入的置中樣式順序在頁面 `<style>` 之後，同優先級會勝出（`margin` 壓縮規則同理）。
+- **多行計算鏈以等號對齊**：用 `\begin{aligned} ... &= ... \end{aligned}`，「=」形成垂直軌表達「同一量的逐次改寫」；單行 ⇒ 鏈保持一行。
+- **懸掛縮排**：`.step { padding-left: 2.75em }` ＋ `.principle { text-indent: -2.75em }`——題號（1）（2）（3）在容器左緣形成導軌，原理句文字與所有公式對齊題號右緣；原理句折行時第二行同樣對齊題號右方。單位用 em 隨字級縮放。
+- **無小題號時內容同軸**：`.answer > *:not(.solution-label):not(.step):not(.final-answer) { margin-left: 2.75em; }`——沒有（1）題號時「解：」本身即標籤掛左軌，其後所有內容（原理句、敘述、公式、結果行）同樣對齊 2.75em 內容軸線；「答：」內容與標籤同行，不縮排。全文件只允許一條內容軸線。**注意**：此規則與 `mjx-container[display] { margin: 0.35em 0 !important }` 衝突（shorthand 的 `!important` 會連 margin-left 一起蓋掉，獨立公式縮排失效）——mjx 邊距必須分寫 `margin-top` / `margin-bottom`。
+- **run-in 解：**（2026-12-03 起）：無小題號時「解：」不獨佔一行，用 `<p class="principle lead"><span class="solution-label">解：</span>首句原理…</p>` 接入首句（`.principle.lead { text-indent: -2.75em }`，與題號同一掛軌機制）——每題省一行，且合教科書慣例；有小題號時「解：」維持獨立行（後接 .step 結構）。
+- **窄屏取消縮排**（2026-12-03 起）：≤640px 時 2.75em ≈ 44px 佔可用寬度約 14%，軸線讓位給內容——media query 將 `.step` padding、`.principle` text-indent、無題號 margin-left 全部歸零；桌面保留完整懸掛縮排。
+- **長鏈窄屏**：`mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; }`，容器內捲動、不撐破版面。
+- **解答區單色塊**：只有 `.answer` 淺藍底一個色塊；內部層級靠字重（粗體原理句）與符號（⇒/∴）表達，**禁止逐行墊底色**（斑馬紋會分散注意力）。
+- **callout 是注意力錨點**：解答區安靜後，語義色只留給解答區之外的 `.callout.ok`（小結）與 `.callout.danger`（注意）；**每題各 ≤2 行、總共 ≤2 個**，內容不得與原理句重複。
+- **避免工具類撞名**：勿定義 `.ok`／`.em`／`.blue` 等與 callout variant 同名的 utility class（曾令 `class="callout ok"` 整段文字變綠）。
+
 ### 設計規範
 
 | 項目 | 值 | 用途 |
@@ -420,6 +453,7 @@ python assets/upgrade-to-latex.py <html_path> --mapping <mapping.json>
 2. 卷動瀏覽，確認所有題目與答案完整可見
 3. DevTools Device Mode → iPhone SE / iPad → 確認響應式排版正常（padding 縮小、字體可讀）
 4. 確認公式由 MathJax 正確渲染（行內 `\(...\)` 與獨立 `\[...\]` 均正常）
+4b. 含計算題詳解時，對照「解答格式規範（五段式）」逐項檢查：原理句先行、逐項單位、公式靠左（`!important` 生效）、多行鏈等號對齊、懸掛縮排對齊題號右緣、解答區單色塊、callout ≤2 個
 5. Ctrl+P 預覽列印，確認白底 + 去除陰影 + 題目卡片邊框保留
 6. 檔案是單一 HTML（MathJax CDN 除外）
 7. 寬屏檢查：視窗拉至 ≥1440px（或用 Device Mode 設 1920px），確認字與 SVG 圖同步放大、每行字數不變（約 58 字）、無橫向捲軸；SVG 上限寬度須為 em 而非 px
