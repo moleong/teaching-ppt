@@ -229,7 +229,7 @@ description: >
 
 ### 解答格式規範（五段式，2026-12 定稿）
 
-計算題詳解（講義、參考答案）一律採用本節格式，模板 `assets/template-solution.html`，參考實例 `teaching/子彈穿木塊-講義.html`、`teaching/機械振動和機械波單元測試-講義.html`。格式源自手寫考試解答的給分點結構：每個給分點（原理、原始方程、結果）在頁面上是視覺可分的獨立元素。
+計算題詳解（講義、參考答案）一律採用本節格式，模板 `assets/template-solution.html`，參考實例 `teaching/子彈穿木塊-講義.html`、`teaching/機械振動和機械波單元測試-講義.html`、`public/Teaching_Resources/F6/第3章-牛頓運動定律-單元測試-詳解.html`（五段式＋導航＋揭曉＋步驟掛軌最全實例）。格式源自手寫考試解答的給分點結構：每個給分點（原理、原始方程、結果）在頁面上是視覺可分的獨立元素。
 
 **多題試卷的預設範式**（2026-12-03 起）：固定導航列＋章節目錄（`body[data-nav="true"]`，scroll-spy 高亮）與每題點擊揭曉（`.question[data-reveal="true"]`＋`.reveal-hint`）為**多題測試／練習詳解的默認**——導航價值 ∝ 文件長度，揭曉對應「先自己做、再對答案」的使用方式；單題講義或概念講義可移除 nav、不用 reveal 直接展示。無 JS 時 `<noscript>` 降級為答案直接顯示；列印時答案全顯、hint 與導航隱藏。
 
@@ -250,9 +250,11 @@ description: >
 
 - **公式靠左**：`mjx-container[display="true"] { text-align: left !important; }`——解答是連續文本，與原理句共用一條左側閱讀軸線；置中會令每條公式左端點參差。**必須 `!important`**：MathJax v3 運行時注入的置中樣式順序在頁面 `<style>` 之後，同優先級會勝出（`margin` 壓縮規則同理）。
 - **多行計算鏈以等號對齊**：用 `\begin{aligned} ... &= ... \end{aligned}`，「=」形成垂直軌表達「同一量的逐次改寫」；單行 ⇒ 鏈保持一行。
-- **懸掛縮排**：`.step { padding-left: 2.75em }` ＋ `.principle { text-indent: -2.75em }`——題號（1）（2）（3）在容器左緣形成導軌，原理句文字與所有公式對齊題號右緣；原理句折行時第二行同樣對齊題號右方。單位用 em 隨字級縮放。
+- **懸掛縮排**：`.step { padding-left: 2.75em }` ＋ `.principle { text-indent: -2.75em }`——題號（1）（2）（3）在容器左緣形成導軌，原理句文字與所有公式對齊題號右緣；原理句折行時第二行同樣對齊題號右方。單位用 em 隨字級縮放。**標籤用固定寬盒**（2026-12-03 起）：`.answer .sub-q { display: inline-block; width: 2.75em; margin-right: 0 }`——自然字寬（（1）≈2.5em、解：=2em）會令原理句首字、公式、run-in 首字各自起點不同；固定寬盒令標籤右緣**恒等於** 2.75em 內容軸線，全部內容精確同軸，「不要超過小題號」由結構保證。**注意**：inline-block 標籤盒是 block container，會繼承掛軌的負 text-indent 把盒內文字推出盒外（run-in 解：曾被推出容器左緣）——標籤盒必須加 `text-indent: 0`。
 - **無小題號時內容同軸**：`.answer > *:not(.solution-label):not(.step):not(.final-answer) { margin-left: 2.75em; }`——沒有（1）題號時「解：」本身即標籤掛左軌，其後所有內容（原理句、敘述、公式、結果行）同樣對齊 2.75em 內容軸線；「答：」內容與標籤同行，不縮排。全文件只允許一條內容軸線。**注意**：此規則與 `mjx-container[display] { margin: 0.35em 0 !important }` 衝突（shorthand 的 `!important` 會連 margin-left 一起蓋掉，獨立公式縮排失效）——mjx 邊距必須分寫 `margin-top` / `margin-bottom`。
-- **run-in 解：**（2026-12-03 起）：無小題號時「解：」不獨佔一行，用 `<p class="principle lead"><span class="solution-label">解：</span>首句原理…</p>` 接入首句（`.principle.lead { text-indent: -2.75em }`，與題號同一掛軌機制）——每題省一行，且合教科書慣例；有小題號時「解：」維持獨立行（後接 .step 結構）。
+- **run-in 解：**（2026-12-03 起）：無小題號時「解：」不獨佔一行，用 `<p class="principle lead"><span class="solution-label">解：</span>首句原理…</p>` 接入首句（`.principle.lead { text-indent: -2.75em }`，與題號同一掛軌機制）——每題省一行，且合教科書慣例；有小題號時「解：」維持獨立行（後接 .step 結構）。`.solution-label` 同用 2.75em 固定寬盒，首字與公式同軸（「不要超過解：」）。
+- **步驟標籤掛軌**（2026-12-03 起）：題目不分小問但解答分步驟時，参照小問排版，**步驟標籤一律用（1）（2）…編號**（不用「第一步」——7em 長標籤無法與小題號共用軸線）：`<p class="step-head"><span class="sub-q">（1）</span><strong>隔離繩：</strong>首句…</p>`（`text-indent: -2.75em` 掛軌），標籤在左軌、內容對齊 2.75em；**只粗體描述語**（步驟首句是內容本身，不像原理句是短主題句，整句加粗會過重）。「易錯提醒」「A 錯／B 對」等並列辨析不是步驟序列，不適用。
+- **不附速查表類附錄**（2026-12-03 起）：詳解講義不加「常用規律速查」類總表——其內容與各節判據卡、各題原理句重複（同一資訊第三次複述），稀釋注意力；刪除時須連動移除導航目錄對應連結。
 - **窄屏取消縮排**（2026-12-03 起）：≤640px 時 2.75em ≈ 44px 佔可用寬度約 14%，軸線讓位給內容——media query 將 `.step` padding、`.principle` text-indent、無題號 margin-left 全部歸零；桌面保留完整懸掛縮排。
 - **長鏈窄屏**：`mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; }`，容器內捲動、不撐破版面。
 - **解答區單色塊**：只有 `.answer` 淺藍底一個色塊；內部層級靠字重（粗體原理句）與符號（⇒/∴）表達，**禁止逐行墊底色**（斑馬紋會分散注意力）。

@@ -248,7 +248,34 @@
 
   /* run-in 解：——無小題號時「解：」作掛軌標籤接入首句，折行對齊 2.75em（桌面） */
   .principle.lead { text-indent: -2.75em; }
-  .principle .solution-label { margin-bottom: 0; }
+
+  /* 標籤固定寬盒：標籤右緣恒等於 2.75em 內容軸線（= .step padding = margin-left），
+     原理句首字、折行、公式全部精確同軸；內容不得越過軸線侵入標籤區 */
+  .answer .sub-q {
+    display: inline-block;
+    width: 2.75em;
+    margin-right: 0;
+  }
+
+  .principle .solution-label {
+    display: inline-block;
+    width: 2.75em;
+    margin-bottom: 0;
+  }
+
+  /* inline-block 標籤盒是 block container，會繼承掛軌的負 text-indent
+     而把盒內文字推出盒外——必須歸零 */
+  .answer .sub-q,
+  .principle .solution-label {
+    text-indent: 0;
+  }
+
+  /* 步驟標籤掛軌：分步驟解答参照小問排版，標籤用（1）（2）…編號（sub-q 固定寬盒）——標籤在左軌、內容對齊 2.75em；只粗體描述語 */
+  .step-head {
+    margin: 12px 0 4px;
+    line-height: 1.7;
+    text-indent: -2.75em;
+  }
 
   /* ========================================= */
   /* 固定頂部導航列 + 章節目錄面板（body[data-nav="true"] 啟用） */
@@ -531,6 +558,9 @@
     .answer .step { padding-left: 0; }
     .answer .step .principle { text-indent: 0; }
     .principle.lead { text-indent: 0; }
+    .step-head { text-indent: 0; }
+    .answer .sub-q,
+    .principle .solution-label { width: auto; }
     .answer > *:not(.solution-label):not(.step):not(.final-answer) { margin-left: 0; }
     body[data-nav="true"] .nav-panel-body {
       grid-template-columns: 1fr;
